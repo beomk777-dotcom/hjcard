@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f1">
+  <meta name="description" content="소중한 사람에게 마음을 전하는 작은 카드">
+  <title>HJ Card — 마음을 전하는 카드</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      color: #382d36;
+      background: #fff8f1;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+      background: radial-gradient(ellipse at 50% 42%, #fff 0, #fff8f1 68%);
+    }
+    main { width: min(100%, 560px); text-align: center; }
+    .eyebrow {
+      margin: 0 0 18px;
+      color: #b46b79;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(42px, 10vw, 76px) 28px;
+      border: 1px solid #f1e4dc;
+      border-radius: 28px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 24px 70px rgba(109, 72, 81, .10);
+    }
+    .card::before, .card::after {
+      position: absolute;
+      color: #f3d9d4;
+      font-size: 4rem;
+      line-height: 1;
+      content: "✿";
+    }
+    .card::before { top: 18px; left: 22px; transform: rotate(-18deg); }
+    .card::after { right: 22px; bottom: 18px; transform: rotate(18deg); }
+    .heart { margin: 0 0 18px; color: #d7838e; font-size: 2rem; }
+    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.2rem); letter-spacing: -.06em; }
+    .message {
+      max-width: 340px;
+      margin: 22px auto 0;
+      color: #70636b;
+      font-size: 1.08rem;
+      line-height: 1.9;
+      word-break: keep-all;
+    }
+    .signature { margin: 28px 0 0; color: #b46b79; font-size: .9rem; }
+    footer { margin-top: 24px; color: #9c8e94; font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">A little note for you</p>
+    <section class="card" aria-labelledby="title">
+      <p class="heart" aria-hidden="true">♥</p>
+      <h1 id="title">마음을 담아</h1>
+      <p class="message">소중한 당신에게<br>오늘도 따뜻하고 행복한 순간이 가득하길 바라요.</p>
+      <p class="signature">언제나 응원하는 마음으로</p>
+    </section>
+    <footer>HJ Card · 작은 마음을 전합니다</footer>
+  </main>
+</body>
+</html>

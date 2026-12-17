@@ -1,80 +1,1286 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" class="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff8f1">
-  <meta name="description" content="소중한 사람에게 마음을 전하는 작은 카드">
-  <title>HJ Card — 마음을 전하는 카드</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화학 원소 메모리 카드</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', 'Apple SD Gothic Neo', 'Noto Sans KR', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Pretendard Web Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
   <style>
-    :root {
-      color-scheme: light;
-      font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-      color: #382d36;
-      background: #fff8f1;
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
+    /* 3D 카드 플립 효과 */
+    .perspective-1000 {
+      perspective: 1200px;
     }
-    * { box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 32px 20px;
-      background: radial-gradient(ellipse at 50% 42%, #fff 0, #fff8f1 68%);
-    }
-    main { width: min(100%, 560px); text-align: center; }
-    .eyebrow {
-      margin: 0 0 18px;
-      color: #b46b79;
-      font-size: .78rem;
-      font-weight: 700;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-    }
-    .card {
+    .card-inner {
       position: relative;
-      overflow: hidden;
-      padding: clamp(42px, 10vw, 76px) 28px;
-      border: 1px solid #f1e4dc;
-      border-radius: 28px;
-      background: rgba(255,255,255,.88);
-      box-shadow: 0 24px 70px rgba(109, 72, 81, .10);
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
     }
-    .card::before, .card::after {
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-inner.no-transition {
+      transition: none !important;
+    }
+    .card-face {
       position: absolute;
-      color: #f3d9d4;
-      font-size: 4rem;
-      line-height: 1;
-      content: "✿";
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
-    .card::before { top: 18px; left: 22px; transform: rotate(-18deg); }
-    .card::after { right: 22px; bottom: 18px; transform: rotate(18deg); }
-    .heart { margin: 0 0 18px; color: #d7838e; font-size: 2rem; }
-    h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.2rem); letter-spacing: -.06em; }
-    .message {
-      max-width: 340px;
-      margin: 22px auto 0;
-      color: #70636b;
-      font-size: 1.08rem;
-      line-height: 1.9;
-      word-break: keep-all;
+    .card-back {
+      transform: rotateY(180deg);
     }
-    .signature { margin: 28px 0 0; color: #b46b79; font-size: .9rem; }
-    footer { margin-top: 24px; color: #9c8e94; font-size: .8rem; }
+
+    /* 스크롤바 숨김 (모바일 탭/필터) */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
-<body>
-  <main>
-    <p class="eyebrow">A little note for you</p>
-    <section class="card" aria-labelledby="title">
-      <p class="heart" aria-hidden="true">♥</p>
-      <h1 id="title">마음을 담아</h1>
-      <p class="message">소중한 당신에게<br>오늘도 따뜻하고 행복한 순간이 가득하길 바라요.</p>
-      <p class="signature">언제나 응원하는 마음으로</p>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-indigo-600 text-white font-black text-base shadow-md shadow-indigo-500/25">H</div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">화학 원소 메모리 카드</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">나만의 원소 암기장 · <span id="totalDeckCount">20</span>개 카드</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- 새 카드 추가 버튼 -->
+      <button id="openAddModalBtn" type="button"
+        class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/20 transition flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>카드 추가</span>
+      </button>
+
+      <!-- 기본 데이터 복구 버튼 -->
+      <button id="resetAllBtn" type="button" title="기본 1~20번 원소 및 기록 초기화"
+        class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-xs font-medium flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span class="hidden sm:inline">기본 데이터 초기화</span>
+      </button>
+
+      <!-- 다크모드 토글 -->
+      <button id="themeToggleBtn" type="button" aria-label="다크모드 전환"
+        class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 뷰 전환 탭 ([학습 모드] / [카드 목록]) -->
+  <nav class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-3">
+    <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+      <button id="tabStudyBtn" type="button"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm flex items-center gap-1.5">
+        <span>🧠</span> 학습 모드
+      </button>
+      <button id="tabListBtn" type="button"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1.5">
+        <span>📋</span> 카드 목록
+        <span id="listBadgeCount" class="px-1.5 py-0.5 text-[11px] rounded-md bg-slate-300/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">20</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-14 flex-1 flex flex-col gap-5">
+
+    <!-- 공통 필터 바 -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col gap-3">
+      <!-- 분류 필터 탭 -->
+      <div class="flex items-center gap-2">
+        <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1"></div>
+        <button id="shuffleBtn" type="button"
+          class="shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+          </svg>
+          <span class="hidden sm:inline">섞기</span>
+        </button>
+      </div>
+
+      <!-- 상태 토글 + 즐겨찾기 필터 + 학습 현황 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 즐겨찾기만 보기 칩 -->
+          <button id="favFilterBtn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/30">
+            <span id="favFilterStar" class="text-sm leading-none">☆</span>
+            <span>즐겨찾기만</span>
+            <span id="favCountBadge" class="px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-[11px]">0</span>
+          </button>
+
+          <!-- 모르는 카드만 보기 토글 -->
+          <label id="unknownFilterLabel" class="inline-flex items-center gap-2 cursor-pointer select-none px-2 py-1">
+            <input id="onlyUnknownToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:bg-amber-500 transition relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            <span class="text-xs font-medium text-slate-700 dark:text-slate-300">모르는 카드만 보기</span>
+          </label>
+        </div>
+
+        <!-- 학습 현황 요약 -->
+        <div class="flex items-center gap-3 text-xs font-medium">
+          <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            외웠음 <strong id="knownCount">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            다시 보기 <strong id="reviewCount">0</strong>
+          </span>
+          <span class="text-slate-500 dark:text-slate-400">
+            남음 <strong id="remainingCount">20</strong>
+          </span>
+        </div>
+      </div>
     </section>
-    <footer>HJ Card · 작은 마음을 전합니다</footer>
+
+    <!-- ===================== 학습 모드 뷰 ===================== -->
+    <section id="studyView" class="flex-1 flex flex-col gap-4">
+      <!-- 학습 시작 대기 화면 -->
+      <div id="studyStartScreen" class="w-full max-w-xl mx-auto my-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-black/40 p-7 sm:p-10 text-center flex flex-col items-center gap-5">
+        <div class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl shadow-inner">
+          🧪
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">학습을 시작할 준비가 됐어요</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            선택된 조건: <strong id="startFilterSummary" class="text-indigo-600 dark:text-indigo-400">전체</strong>
+          </p>
+        </div>
+
+        <div class="w-full grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+            <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">대상 카드</span>
+            <strong id="startTargetCount" class="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 mt-0.5 block">20</strong>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
+            <span class="block text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">외웠음</span>
+            <strong id="startKnownCount" class="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">0</strong>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40">
+            <span class="block text-[11px] font-semibold text-amber-600 dark:text-amber-400">다시 보기</span>
+            <strong id="startReviewCount" class="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400 mt-0.5 block">0</strong>
+          </div>
+        </div>
+
+        <button id="startStudyBtn" type="button"
+          class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-base shadow-lg shadow-indigo-500/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+          <span>▶</span>
+          <span>시작하기</span>
+        </button>
+
+        <p id="startEmptyHint" class="hidden text-xs text-rose-500 dark:text-rose-400 font-medium">
+          현재 조건에 해당하는 카드가 없습니다. 필터를 변경하거나 새 카드를 추가해 주세요.
+        </p>
+      </div>
+
+      <!-- 실제 학습 영역 (시작하기 클릭 후 표시) -->
+      <div id="studyActiveContent" class="hidden flex-1 flex flex-col gap-4">
+        <!-- 상단 보조 바: 대기 화면으로 + 진행도 -->
+        <div class="flex flex-col gap-1.5 max-w-xl w-full mx-auto">
+          <div class="flex items-center justify-between gap-2">
+            <button id="backToStartBtn" type="button"
+              class="px-3 py-1 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1">
+              ← 대기 화면으로
+            </button>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
+              <span id="progressLabel">1 / 20</span>
+              <span class="text-slate-300 dark:text-slate-700">|</span>
+              <span id="progressPercent">5%</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-300" style="width: 5%"></div>
+          </div>
+        </div>
+
+        <!-- 카드 영역 -->
+        <div class="flex-1 flex flex-col items-center justify-center">
+          <!-- 빈 상태 화면 -->
+          <div id="studyEmptyState" class="hidden w-full max-w-xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center flex flex-col items-center gap-3">
+            <span class="text-3xl">📭</span>
+            <p class="text-sm font-semibold">조건에 맞는 카드가 없습니다</p>
+            <button id="showAllFromStudyBtn" type="button"
+              class="mt-1 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              전체 카드 보기
+            </button>
+          </div>
+
+          <!-- 3D 플립 카드 컨테이너 -->
+          <div id="flashcardScene" class="w-full max-w-xl h-80 sm:h-96 perspective-1000 cursor-pointer select-none">
+            <div id="flashcardInner" class="card-inner">
+              <!-- 카드 앞면 -->
+              <div class="card-face bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-black/40 p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="frontNumber" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">1</span>
+                    <span id="frontCategory" class="text-xs font-semibold px-2.5 py-1 rounded-full">비금속</span>
+                    <span id="frontStatusBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+                  </div>
+                  <button id="frontFavBtn" type="button" title="즐겨찾기 (단축키 S)"
+                    class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center justify-center text-lg transition">
+                    ☆
+                  </button>
+                </div>
+
+                <div class="flex-1 flex flex-col items-center justify-center">
+                  <span id="frontSymbol" class="text-7xl sm:text-8xl font-black tracking-tight text-indigo-600 dark:text-indigo-400">H</span>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
+                  <span>카드를 클릭해서 정답 확인</span>
+                  <span class="font-medium text-indigo-500 dark:text-indigo-400">↻ 뒷면</span>
+                </div>
+              </div>
+
+              <!-- 카드 뒷면 -->
+              <div class="card-face card-back bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-black/40 p-6 sm:p-7 flex flex-col justify-between overflow-y-auto">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span id="backNumber" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#1</span>
+                      <span id="backCategory" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">비금속</span>
+                      <span id="backMass" class="text-xs font-medium text-slate-500 dark:text-slate-400">원자량 1.008</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-2 flex items-baseline gap-2 flex-wrap">
+                      <span id="backNameKo">수소</span>
+                      <span id="backNameEn" class="text-base sm:text-lg font-medium text-slate-500 dark:text-slate-400">Hydrogen</span>
+                    </h2>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button id="backFavBtn" type="button" title="즐겨찾기 (단축키 S)"
+                      class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center justify-center text-lg transition">
+                      ☆
+                    </button>
+                    <span id="backSymbol" class="text-3xl sm:text-4xl font-black text-indigo-600/80 dark:text-indigo-400/80">H</span>
+                  </div>
+                </div>
+
+                <div class="my-3 space-y-2.5">
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">간단한 뜻 / 유래</span>
+                    <p id="backOrigin" class="text-sm text-slate-700 dark:text-slate-200 mt-1 leading-relaxed"></p>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">주요 성질</span>
+                    <p id="backProperties" class="text-sm text-slate-700 dark:text-slate-200 mt-1 leading-relaxed"></p>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">활용 / 예시</span>
+                    <p id="backUses" class="text-sm text-slate-700 dark:text-slate-200 mt-1 leading-relaxed"></p>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
+                  <span>다시 클릭하면 앞면으로</span>
+                  <span class="font-medium text-indigo-500 dark:text-indigo-400">↺ 앞면</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 현재 카드 수정/삭제 유틸 버튼 -->
+          <div id="cardActionRow" class="w-full max-w-xl flex items-center justify-end gap-2 mt-3">
+            <button id="editCurrentBtn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1">
+              <span>✏️</span> 수정
+            </button>
+            <button id="deleteCurrentBtn" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition flex items-center gap-1">
+              <span>🗑️</span> 삭제
+            </button>
+          </div>
+
+          <!-- 학습 상태 버튼 -->
+          <div id="statusButtons" class="w-full max-w-xl grid grid-cols-2 gap-3 mt-3">
+            <button id="markReviewBtn" type="button"
+              class="py-3 px-4 rounded-2xl font-semibold text-sm bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition flex items-center justify-center gap-2 active:scale-[0.98]">
+              <span>↻</span> 다시 보기
+            </button>
+            <button id="markKnownBtn" type="button"
+              class="py-3 px-4 rounded-2xl font-semibold text-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition flex items-center justify-center gap-2 active:scale-[0.98]">
+              <span>✓</span> 외웠음
+            </button>
+          </div>
+
+          <!-- 이전 / 뒤집기 / 다음 버튼 -->
+          <div id="navControls" class="w-full max-w-xl flex items-center gap-3 mt-3">
+            <button id="prevBtn" type="button"
+              class="flex-1 py-3 px-4 rounded-2xl font-semibold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              이전
+            </button>
+            <button id="flipBtn" type="button"
+              class="flex-1 py-3 px-4 rounded-2xl font-semibold text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center justify-center gap-2 shadow-sm shadow-indigo-500/25 active:scale-[0.98]">
+              ↻ 뒤집기
+            </button>
+            <button id="nextBtn" type="button"
+              class="flex-1 py-3 px-4 rounded-2xl font-semibold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]">
+              다음
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- 키보드 단축키 안내 -->
+          <p class="hidden sm:block text-center text-xs text-slate-400 dark:text-slate-500 mt-3">
+            단축키: <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">Space</kbd> 뒤집기 ·
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">←</kbd>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">→</kbd> 이전/다음 ·
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">S</kbd> 즐겨찾기
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 카드 목록 뷰 ===================== -->
+    <section id="listView" class="hidden flex-1 flex flex-col gap-4">
+      <!-- 검색창 + 결과 수 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="기호, 이름, 뜻, 성질 검색..."
+            class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          <button id="clearSearchBtn" type="button" aria-label="검색어 지우기"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs flex items-center justify-center transition">
+            ✕
+          </button>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          검색 결과 <strong id="listResultCount" class="text-slate-900 dark:text-slate-100">20</strong>개
+        </p>
+      </div>
+
+      <!-- 카드 그리드 -->
+      <div id="cardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+      <!-- 목록 빈 상태 -->
+      <div id="listEmptyState" class="hidden w-full bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-10 text-center flex flex-col items-center gap-2">
+        <span class="text-3xl">🔍</span>
+        <p class="text-sm font-semibold">검색 조건에 맞는 카드가 없습니다</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">검색어를 지우거나 필터를 변경해 보세요.</p>
+      </div>
+    </section>
   </main>
+
+  <!-- ===================== 카드 추가 / 수정 모달 ===================== -->
+  <div id="cardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h2 id="modalTitle" class="text-base sm:text-lg font-bold">새 카드 추가</h2>
+        <button id="closeModalBtn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 transition">✕</button>
+      </div>
+
+      <form id="cardForm" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="editCardId" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputNumber" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">원자 번호 (번호) *</label>
+            <input id="inputNumber" type="number" min="1" required placeholder="예: 21"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label for="inputSymbol" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">원소 기호 *</label>
+            <input id="inputSymbol" type="text" required maxlength="4" placeholder="예: Sc"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputNameKo" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">한글 이름 *</label>
+            <input id="inputNameKo" type="text" required placeholder="예: 스칸듐"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label for="inputNameEn" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">영문 이름</label>
+            <input id="inputNameEn" type="text" placeholder="예: Scandium"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputCategory" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">분류 *</label>
+            <select id="inputCategory" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              <option value="비금속">비금속</option>
+              <option value="알칼리금속">알칼리금속</option>
+              <option value="알칼리토금속">알칼리토금속</option>
+              <option value="준금속">준금속</option>
+              <option value="할로젠">할로젠</option>
+              <option value="비활성기체">비활성기체</option>
+              <option value="기타금속">기타금속</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputMass" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">원자량</label>
+            <input id="inputMass" type="text" placeholder="예: 44.956"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inputOrigin" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">간단한 뜻 / 설명 *</label>
+          <textarea id="inputOrigin" rows="2" required placeholder="예: 스칸디나비아에서 발견되어 붙여진 이름"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label for="inputProperties" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">주요 성질 (상태, 특징 등)</label>
+          <textarea id="inputProperties" rows="2" placeholder="예: 상온 고체, 은백색의 가벼운 금속"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label for="inputUses" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">활용 / 예시</label>
+          <input id="inputUses" type="text" placeholder="예: 항공우주 합금, 자전거 프레임, 조명"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button id="cancelModalBtn" type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            취소
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 transition">
+            저장하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== 확인(Confirm) 모달 ===================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl">⚠️</div>
+      <div>
+        <h3 id="confirmTitle" class="text-base font-bold">정말 삭제할까요?</h3>
+        <p id="confirmMessage" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="confirmCancelBtn" type="button"
+          class="py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          취소
+        </button>
+        <button id="confirmOkBtn" type="button"
+          class="py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // 분류 목록 및 스타일
+    const CATEGORIES = ['전체', '비금속', '알칼리금속', '알칼리토금속', '준금속', '할로젠', '비활성기체', '기타금속'];
+
+    const CATEGORY_STYLES = {
+      '비금속': 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300',
+      '알칼리금속': 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
+      '알칼리토금속': 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
+      '준금속': 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
+      '할로젠': 'bg-lime-100 text-lime-700 dark:bg-lime-900/40 dark:text-lime-300',
+      '비활성기체': 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300',
+      '기타금속': 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+    };
+
+    // 기본 원소 데이터 (1~20번, H~Ca)
+    const DEFAULT_ELEMENTS = [
+      { id: 'el-1', number: 1, symbol: 'H', nameKo: '수소', nameEn: 'Hydrogen', category: '비금속', mass: '1.008', origin: '물을 만드는 원소 (그리스어 hydro + genes)', properties: '상온 기체. 우주에서 가장 많고 가벼운 무색·무취 가연성 기체.', uses: '수소 연료전지, 로켓 연료, 암모니아 합성' },
+      { id: 'el-2', number: 2, symbol: 'He', nameKo: '헬륨', nameEn: 'Helium', category: '비활성기체', mass: '4.003', origin: '태양의 신 헬리오스(Helios)에서 유래', properties: '상온 기체. 불에 타지 않고 공기보다 가벼우며 반응성이 거의 없음.', uses: '풍선·비행선, MRI 초전도 자석 냉각제' },
+      { id: 'el-3', number: 3, symbol: 'Li', nameKo: '리튬', nameEn: 'Lithium', category: '알칼리금속', mass: '6.94', origin: '그리스어 lithos(돌)에서 유래', properties: '상온 고체. 가장 가벼운 금속이며 물과 격렬히 반응함.', uses: '스마트폰·전기차 리튬이온 배터리' },
+      { id: 'el-4', number: 4, symbol: 'Be', nameKo: '베릴륨', nameEn: 'Beryllium', category: '알칼리토금속', mass: '9.012', origin: '녹주석 광물 베릴(beryl)에서 유래', properties: '상온 고체. 가볍고 단단하며 녹는점이 높음.', uses: '항공우주 합금, X선 투과 창' },
+      { id: 'el-5', number: 5, symbol: 'B', nameKo: '붕소', nameEn: 'Boron', category: '준금속', mass: '10.81', origin: '아랍어 buraq(붕사)에서 유래', properties: '상온 고체. 금속과 비금속의 중간 성질을 띰.', uses: '내열 유리(파이렉스), 세제, 반도체 도핑' },
+      { id: 'el-6', number: 6, symbol: 'C', nameKo: '탄소', nameEn: 'Carbon', category: '비금속', mass: '12.011', origin: '라틴어 carbo(숯)에서 유래', properties: '상온 고체. 다이아몬드·흑연 등 다양한 동소체 형성, 4개 결합 가능.', uses: '연필심, 탄소섬유, 모든 유기물·생명체 골격' },
+      { id: 'el-7', number: 7, symbol: 'N', nameKo: '질소', nameEn: 'Nitrogen', category: '비금속', mass: '14.007', origin: '초석을 만드는 원소 (nitron + genes)', properties: '상온 기체. 지구 대기의 약 78% 차지, 반응성이 낮음.', uses: '과자 봉지 충전재, 비료, 단백질·DNA 구성' },
+      { id: 'el-8', number: 8, symbol: 'O', nameKo: '산소', nameEn: 'Oxygen', category: '비금속', mass: '15.999', origin: '산을 만드는 원소 (oxys + genes)', properties: '상온 기체. 대기의 약 21% 차지, 호흡과 연소에 필수적.', uses: '의료용 산소호흡기, 제철, 우주선 산화제' },
+      { id: 'el-9', number: 9, symbol: 'F', nameKo: '플루오린', nameEn: 'Fluorine', category: '할로젠', mass: '18.998', origin: '라틴어 fluere(흐르다)에서 유래', properties: '상온 기체. 전기음성도가 가장 크고 반응성이 매우 강함.', uses: '치약 충치 예방 성분, 테플론 코팅' },
+      { id: 'el-10', number: 10, symbol: 'Ne', nameKo: '네온', nameEn: 'Neon', category: '비활성기체', mass: '20.180', origin: '그리스어 neos(새로운)에서 유래', properties: '상온 기체. 전기 방전 시 선명한 주황·붉은빛을 냄.', uses: '네온사인 간판, 고전압 표시등' },
+      { id: 'el-11', number: 11, symbol: 'Na', nameKo: '나트륨', nameEn: 'Sodium', category: '알칼리금속', mass: '22.990', origin: '소다(soda) / 라틴어 natrium에서 유래', properties: '상온 고체. 칼로 잘릴 만큼 무르며 물과 격렬히 반응함.', uses: '소금(NaCl), 가로등(나트륨등), 신경 전달' },
+      { id: 'el-12', number: 12, symbol: 'Mg', nameKo: '마그네슘', nameEn: 'Magnesium', category: '알칼리토금속', mass: '24.305', origin: '고대 그리스 지역명 Magnesia에서 유래', properties: '상온 고체. 타면 눈부신 백색광을 내며 가볍고 강함.', uses: '노트북·카메라 합금, 폭죽, 엽록소 중심 원소' },
+      { id: 'el-13', number: 13, symbol: 'Al', nameKo: '알루미늄', nameEn: 'Aluminium', category: '기타금속', mass: '26.982', origin: '라틴어 alumen(명반)에서 유래', properties: '상온 고체. 지각에서 가장 풍부한 금속, 산화막으로 녹 방지.', uses: '음료수 캔, 알루미늄 호일, 항공기 동체' },
+      { id: 'el-14', number: 14, symbol: 'Si', nameKo: '규소', nameEn: 'Silicon', category: '준금속', mass: '28.085', origin: '라틴어 silex(부싯돌)에서 유래', properties: '상온 고체. 지각 구성 원소 2위, 반도체 성질 보유.', uses: '반도체 칩, 태양전지, 유리 및 실리콘 소재' },
+      { id: 'el-15', number: 15, symbol: 'P', nameKo: '인', nameEn: 'Phosphorus', category: '비금속', mass: '30.974', origin: '그리스어 phosphoros(빛을 나르는 것)', properties: '상온 고체. 어둠 속에서 발광하는 성질(인광)이 있음.', uses: '성냥, 비료, DNA·ATP 필수 성분' },
+      { id: 'el-16', number: 16, symbol: 'S', nameKo: '황', nameEn: 'Sulfur', category: '비금속', mass: '32.06', origin: '라틴어 sulphur에서 유래', properties: '상온 고체. 노란색 결정 고체이며 화산 지대에 많음.', uses: '화약, 고무 가황 처리, 온천·의약품' },
+      { id: 'el-17', number: 17, symbol: 'Cl', nameKo: '염소', nameEn: 'Chlorine', category: '할로젠', mass: '35.45', origin: '그리스어 chloros(황록색)에서 유래', properties: '상온 기체. 자극적인 냄새가 나는 황록색 유독·살균 기체.', uses: '수돗물·수영장 소독, 표백제, 소금(NaCl)' },
+      { id: 'el-18', number: 18, symbol: 'Ar', nameKo: '아르곤', nameEn: 'Argon', category: '비활성기체', mass: '39.948', origin: '그리스어 argos(게으른/비활성)', properties: '상온 기체. 대기 중 약 0.93%로 가장 많은 비활성 기체.', uses: '전구 충전 가스, 용접 보호 가스, 단열 유리' },
+      { id: 'el-19', number: 19, symbol: 'K', nameKo: '칼륨', nameEn: 'Potassium', category: '알칼리금속', mass: '39.098', origin: '아랍어·라틴어 kalium(재의 알칼리)', properties: '상온 고체. 물과 폭발적으로 반응하는 알칼리 금속.', uses: '농업용 비료, 이온음료, 세포 삼투압 유지' },
+      { id: 'el-20', number: 20, symbol: 'Ca', nameKo: '칼슘', nameEn: 'Calcium', category: '알칼리토금속', mass: '40.078', origin: '라틴어 calx(석회)에서 유래', properties: '상온 고체. 반응성이 높은 은백색 알칼리토금속.', uses: '뼈·치아 주성분, 석회암·대리석, 시멘트' },
+    ];
+
+    // localStorage 키
+    const KEYS = {
+      cards: 'element_cards_data_v2',
+      status: 'element_cards_status_v2',
+      favorites: 'element_cards_favs_v2',
+      theme: 'element_flashcards_theme_v1',
+    };
+
+    // 앱 상태
+    let cards = loadJSON(KEYS.cards, null) || structuredClone(DEFAULT_ELEMENTS);
+    let cardStatus = loadJSON(KEYS.status, {}); // { [id]: 'known' | 'review' }
+    let favorites = new Set(loadJSON(KEYS.favorites, []));
+    let currentView = 'study'; // 'study' | 'list'
+    let selectedCategory = '전체';
+    let onlyFavorites = false;
+    let onlyUnknown = false;
+    let searchQuery = '';
+    let studyDeck = [];
+    let currentIndex = 0;
+    let isFlipped = false;
+    let isStudyStarted = false;
+    let confirmCallback = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveAll() {
+      localStorage.setItem(KEYS.cards, JSON.stringify(cards));
+      localStorage.setItem(KEYS.status, JSON.stringify(cardStatus));
+      localStorage.setItem(KEYS.favorites, JSON.stringify([...favorites]));
+      updateGlobalStats();
+    }
+
+    // 토스트 알림
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        danger: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900',
+      };
+      toast.className = `px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-lg transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2200);
+    }
+
+    // 커스텀 확인 모달 (alert/confirm 대체)
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    // 다크모드 초기화 및 토글
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+
+    function initTheme() {
+      const saved = localStorage.getItem(KEYS.theme);
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const useDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', useDark);
+      sunIcon.classList.toggle('hidden', !useDark);
+      moonIcon.classList.toggle('hidden', useDark);
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light');
+      sunIcon.classList.toggle('hidden', !isDark);
+      moonIcon.classList.toggle('hidden', isDark);
+    });
+
+    // 통계 업데이트
+    function updateGlobalStats() {
+      let known = 0;
+      let review = 0;
+      let favCount = 0;
+      cards.forEach(c => {
+        if (cardStatus[c.id] === 'known') known++;
+        if (cardStatus[c.id] === 'review') review++;
+        if (favorites.has(c.id)) favCount++;
+      });
+      document.getElementById('totalDeckCount').textContent = cards.length;
+      document.getElementById('listBadgeCount').textContent = cards.length;
+      document.getElementById('knownCount').textContent = known;
+      document.getElementById('reviewCount').textContent = review;
+      document.getElementById('remainingCount').textContent = cards.length - known;
+      document.getElementById('favCountBadge').textContent = favCount;
+
+      const favBtn = document.getElementById('favFilterBtn');
+      const favStar = document.getElementById('favFilterStar');
+      if (onlyFavorites) {
+        favBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 border-amber-400 bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300';
+        favStar.textContent = '★';
+      } else {
+        favBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/30';
+        favStar.textContent = '☆';
+      }
+    }
+
+    // 분류 필터 버튼 렌더링
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = selectedCategory === cat;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-indigo-600 text-white shadow-sm'
+          : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          selectedCategory = cat;
+          currentIndex = 0;
+          isStudyStarted = false;
+          renderCategoryFilters();
+          applyFilters(false);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // 공통 필터링 로직
+    function getFilteredCards({ includeSearch = false } = {}) {
+      const q = searchQuery.trim().toLowerCase();
+      return cards.filter(c => {
+        const matchCat = selectedCategory === '전체' || c.category === selectedCategory;
+        const matchFav = !onlyFavorites || favorites.has(c.id);
+        const matchUnknown = !onlyUnknown || cardStatus[c.id] !== 'known';
+        const matchSearch = !includeSearch || !q || [
+          String(c.number),
+          c.symbol,
+          c.nameKo,
+          c.nameEn,
+          c.category,
+          c.origin,
+          c.properties,
+          c.uses,
+        ].some(field => (field || '').toLowerCase().includes(q));
+        return matchCat && matchFav && matchUnknown && matchSearch;
+      });
+    }
+
+    function applyFilters(preserveShuffle = false) {
+      const base = getFilteredCards({ includeSearch: false });
+      if (preserveShuffle && studyDeck.length > 0) {
+        const allowed = new Set(base.map(c => c.id));
+        const kept = studyDeck.filter(c => allowed.has(c.id));
+        const keptIds = new Set(kept.map(c => c.id));
+        const added = base.filter(c => !keptIds.has(c.id));
+        studyDeck = [...kept, ...added];
+      } else {
+        studyDeck = [...base];
+      }
+      if (currentIndex >= studyDeck.length) {
+        currentIndex = Math.max(0, studyDeck.length - 1);
+      }
+      isFlipped = false;
+      renderStudyCard();
+      renderListView();
+    }
+
+    // 뷰 전환
+    function switchView(view) {
+      currentView = view;
+      const isStudy = view === 'study';
+      document.getElementById('studyView').classList.toggle('hidden', !isStudy);
+      document.getElementById('listView').classList.toggle('hidden', isStudy);
+      document.getElementById('shuffleBtn').classList.toggle('hidden', !isStudy);
+
+      document.getElementById('tabStudyBtn').className = isStudy
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm flex items-center gap-1.5'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1.5';
+
+      document.getElementById('tabListBtn').className = !isStudy
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm flex items-center gap-1.5'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1.5';
+
+      if (isStudy) renderStudyCard();
+      else renderListView();
+    }
+
+    // 카드 교체 시 뒷면(정답)이 살짝 보이지 않도록 애니메이션 없이 즉시 앞면으로 전환
+    function resetFlipInstant() {
+      const inner = document.getElementById('flashcardInner');
+      if (!inner) return;
+      inner.classList.add('no-transition');
+      inner.classList.remove('is-flipped');
+      // 브라우저 리플로우를 강제해 즉시 반영 후 transition 복원
+      void inner.offsetWidth;
+      requestAnimationFrame(() => {
+        inner.classList.remove('no-transition');
+      });
+    }
+
+    // 학습 모드 카드 렌더링
+    function renderStudyCard() {
+      const startScreen = document.getElementById('studyStartScreen');
+      const activeContent = document.getElementById('studyActiveContent');
+
+      // 대기 화면 정보 업데이트
+      const parts = [selectedCategory];
+      if (onlyFavorites) parts.push('즐겨찾기만');
+      if (onlyUnknown) parts.push('모르는 카드만');
+      document.getElementById('startFilterSummary').textContent = parts.join(' · ');
+
+      const targetCount = studyDeck.length;
+      const targetKnown = studyDeck.filter(c => cardStatus[c.id] === 'known').length;
+      const targetReview = studyDeck.filter(c => cardStatus[c.id] === 'review').length;
+      document.getElementById('startTargetCount').textContent = targetCount;
+      document.getElementById('startKnownCount').textContent = targetKnown;
+      document.getElementById('startReviewCount').textContent = targetReview;
+
+      const startBtn = document.getElementById('startStudyBtn');
+      const startEmptyHint = document.getElementById('startEmptyHint');
+      startBtn.disabled = targetCount === 0;
+      startEmptyHint.classList.toggle('hidden', targetCount > 0);
+
+      // 대기 화면 vs 실제 학습 영역 토글
+      startScreen.classList.toggle('hidden', isStudyStarted);
+      activeContent.classList.toggle('hidden', !isStudyStarted);
+
+      if (!isStudyStarted) return;
+
+      const scene = document.getElementById('flashcardScene');
+      const inner = document.getElementById('flashcardInner');
+      const empty = document.getElementById('studyEmptyState');
+      const actionRow = document.getElementById('cardActionRow');
+      const statusBtns = document.getElementById('statusButtons');
+      const navControls = document.getElementById('navControls');
+
+      if (!isFlipped && inner.classList.contains('is-flipped')) {
+        resetFlipInstant();
+      } else {
+        inner.classList.toggle('is-flipped', isFlipped);
+      }
+
+      if (studyDeck.length === 0) {
+        scene.classList.add('hidden');
+        actionRow.classList.add('hidden');
+        statusBtns.classList.add('hidden');
+        navControls.classList.add('hidden');
+        empty.classList.remove('hidden');
+        document.getElementById('progressLabel').textContent = '0 / 0';
+        document.getElementById('progressPercent').textContent = '0%';
+        document.getElementById('progressBar').style.width = '0%';
+        return;
+      }
+
+      scene.classList.remove('hidden');
+      actionRow.classList.remove('hidden');
+      statusBtns.classList.remove('hidden');
+      navControls.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      const c = studyDeck[currentIndex];
+      const status = cardStatus[c.id];
+      const isFav = favorites.has(c.id);
+      const catStyle = CATEGORY_STYLES[c.category] || 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+
+      // 앞면
+      document.getElementById('frontNumber').textContent = c.number;
+      document.getElementById('frontSymbol').textContent = c.symbol;
+      const frontCat = document.getElementById('frontCategory');
+      frontCat.textContent = c.category;
+      frontCat.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${catStyle}`;
+
+      const badge = document.getElementById('frontStatusBadge');
+      if (status === 'known') {
+        badge.textContent = '외웠음';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+      } else if (status === 'review') {
+        badge.textContent = '다시 보기';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+      } else {
+        badge.className = 'hidden';
+      }
+
+      // 즐겨찾기 별표 (앞/뒷면)
+      const favClass = isFav
+        ? 'w-9 h-9 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/40 text-amber-500 flex items-center justify-center text-lg transition'
+        : 'w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center justify-center text-lg transition';
+      const frontFavBtn = document.getElementById('frontFavBtn');
+      const backFavBtn = document.getElementById('backFavBtn');
+      frontFavBtn.textContent = isFav ? '★' : '☆';
+      frontFavBtn.className = favClass;
+      backFavBtn.textContent = isFav ? '★' : '☆';
+      backFavBtn.className = favClass;
+
+      // 뒷면
+      document.getElementById('backNumber').textContent = `#${c.number}`;
+      const backCat = document.getElementById('backCategory');
+      backCat.textContent = c.category;
+      backCat.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${catStyle}`;
+      document.getElementById('backMass').textContent = c.mass ? `원자량 ${c.mass}` : '';
+      document.getElementById('backNameKo').textContent = c.nameKo;
+      document.getElementById('backNameEn').textContent = c.nameEn || '';
+      document.getElementById('backSymbol').textContent = c.symbol;
+      document.getElementById('backOrigin').textContent = c.origin || '등록된 설명이 없습니다.';
+      document.getElementById('backProperties').textContent = c.properties || '-';
+      document.getElementById('backUses').textContent = c.uses || '-';
+
+      // 진행도
+      const total = studyDeck.length;
+      const pct = Math.round(((currentIndex + 1) / total) * 100);
+      document.getElementById('progressLabel').textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === total - 1;
+      prevBtn.classList.toggle('opacity-40', currentIndex === 0);
+      nextBtn.classList.toggle('opacity-40', currentIndex === total - 1);
+    }
+
+    // 카드 목록 뷰 렌더링
+    function renderListView() {
+      const grid = document.getElementById('cardGrid');
+      const empty = document.getElementById('listEmptyState');
+      const filtered = getFilteredCards({ includeSearch: true });
+      document.getElementById('listResultCount').textContent = filtered.length;
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      filtered.forEach(c => {
+        const isFav = favorites.has(c.id);
+        const status = cardStatus[c.id];
+        const catStyle = CATEGORY_STYLES[c.category] || 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+
+        const cardEl = document.createElement('div');
+        cardEl.className = 'group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col gap-2.5 cursor-pointer';
+
+        cardEl.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/60 flex flex-col items-center justify-center shrink-0">
+                <span class="text-[10px] font-bold text-indigo-400 leading-none">${c.number}</span>
+                <span class="text-lg font-black text-indigo-600 dark:text-indigo-400 leading-tight">${escapeHtml(c.symbol)}</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-sm sm:text-base">${escapeHtml(c.nameKo)}</span>
+                  <span class="text-xs text-slate-400 dark:text-slate-500">${escapeHtml(c.nameEn || '')}</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${catStyle}">${escapeHtml(c.category)}</span>
+                  ${status === 'known' ? '<span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">✓ 외웠음</span>' : ''}
+                  ${status === 'review' ? '<span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">↻ 다시 보기</span>' : ''}
+                </div>
+              </div>
+            </div>
+            <button data-action="fav" type="button" title="즐겨찾기"
+              class="w-8 h-8 rounded-xl border flex items-center justify-center text-base transition shrink-0 ${isFav ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/40 text-amber-500' : 'border-slate-200 dark:border-slate-700 text-slate-400 hover:bg-amber-50 dark:hover:bg-amber-950/40'}">
+              ${isFav ? '★' : '☆'}
+            </button>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">${escapeHtml(c.origin || '')}</p>
+          <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 mt-auto">
+            <button data-action="edit" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">수정</button>
+            <button data-action="delete" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition">삭제</button>
+          </div>
+        `;
+
+        cardEl.addEventListener('click', (e) => {
+          const actionBtn = e.target.closest('button[data-action]');
+          if (actionBtn) {
+            e.stopPropagation();
+            const action = actionBtn.dataset.action;
+            if (action === 'fav') toggleFavorite(c.id);
+            if (action === 'edit') openCardModal(c);
+            if (action === 'delete') requestDeleteCard(c);
+            return;
+          }
+          // 목록 카드 클릭 -> 해당 카드로 학습 모드 이동
+          const idx = studyDeck.findIndex(item => item.id === c.id);
+          if (idx === -1) {
+            studyDeck = getFilteredCards({ includeSearch: false });
+          }
+          const targetIdx = studyDeck.findIndex(item => item.id === c.id);
+          currentIndex = targetIdx >= 0 ? targetIdx : 0;
+          isFlipped = false;
+          isStudyStarted = true;
+          switchView('study');
+        });
+
+        grid.appendChild(cardEl);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 즐겨찾기 토글
+    function toggleFavorite(id) {
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast('즐겨찾기에서 해제했습니다.', 'info');
+      } else {
+        favorites.add(id);
+        showToast('즐겨찾기에 추가했습니다 ★', 'warning');
+      }
+      saveAll();
+      if (onlyFavorites) {
+        applyFilters(true);
+      } else {
+        renderStudyCard();
+        renderListView();
+      }
+    }
+
+    // 추가 / 수정 모달 열기 & 닫기
+    const cardModal = document.getElementById('cardModal');
+    const cardForm = document.getElementById('cardForm');
+
+    function openCardModal(card = null) {
+      document.getElementById('editCardId').value = card ? card.id : '';
+      document.getElementById('modalTitle').textContent = card ? '카드 수정' : '새 카드 추가';
+
+      const maxNum = cards.reduce((m, c) => Math.max(m, Number(c.number) || 0), 0);
+      document.getElementById('inputNumber').value = card ? card.number : maxNum + 1;
+      document.getElementById('inputSymbol').value = card ? card.symbol : '';
+      document.getElementById('inputNameKo').value = card ? card.nameKo : '';
+      document.getElementById('inputNameEn').value = card ? (card.nameEn || '') : '';
+      document.getElementById('inputCategory').value = card ? card.category : '비금속';
+      document.getElementById('inputMass').value = card ? (card.mass || '') : '';
+      document.getElementById('inputOrigin').value = card ? (card.origin || '') : '';
+      document.getElementById('inputProperties').value = card ? (card.properties || '') : '';
+      document.getElementById('inputUses').value = card ? (card.uses || '') : '';
+
+      cardModal.classList.remove('hidden');
+      document.getElementById('inputSymbol').focus();
+    }
+
+    function closeCardModal() {
+      cardModal.classList.add('hidden');
+      cardForm.reset();
+    }
+
+    cardForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editCardId').value;
+      const payload = {
+        id: id || `el-${Date.now()}`,
+        number: Number(document.getElementById('inputNumber').value) || 1,
+        symbol: document.getElementById('inputSymbol').value.trim(),
+        nameKo: document.getElementById('inputNameKo').value.trim(),
+        nameEn: document.getElementById('inputNameEn').value.trim(),
+        category: document.getElementById('inputCategory').value,
+        mass: document.getElementById('inputMass').value.trim(),
+        origin: document.getElementById('inputOrigin').value.trim(),
+        properties: document.getElementById('inputProperties').value.trim(),
+        uses: document.getElementById('inputUses').value.trim(),
+      };
+
+      if (id) {
+        cards = cards.map(c => c.id === id ? payload : c);
+        showToast(`${payload.symbol} (${payload.nameKo}) 카드를 수정했습니다.`, 'success');
+      } else {
+        cards.push(payload);
+        cards.sort((a, b) => a.number - b.number);
+        showToast(`${payload.symbol} (${payload.nameKo}) 카드를 추가했습니다.`, 'success');
+      }
+
+      saveAll();
+      applyFilters(true);
+      closeCardModal();
+    });
+
+    // 카드 삭제 요청
+    function requestDeleteCard(card) {
+      openConfirm(
+        `${card.symbol} (${card.nameKo}) 카드 삭제`,
+        '이 카드를 삭제하면 학습 기록과 즐겨찾기에서도 함께 제거됩니다.',
+        () => {
+          cards = cards.filter(c => c.id !== card.id);
+          delete cardStatus[card.id];
+          favorites.delete(card.id);
+          saveAll();
+          applyFilters(true);
+          showToast(`${card.symbol} 카드를 삭제했습니다.`, 'danger');
+        }
+      );
+    }
+
+    // 기본 데이터 초기화
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      openConfirm(
+        '기본 데이터로 초기화',
+        '추가/수정한 카드와 학습 기록, 즐겨찾기를 모두 지우고 기본 1~20번 원소로 되돌립니다.',
+        () => {
+          cards = structuredClone(DEFAULT_ELEMENTS);
+          cardStatus = {};
+          favorites = new Set();
+          selectedCategory = '전체';
+          onlyFavorites = false;
+          onlyUnknown = false;
+          searchQuery = '';
+          document.getElementById('onlyUnknownToggle').checked = false;
+          document.getElementById('searchInput').value = '';
+          document.getElementById('clearSearchBtn').classList.add('hidden');
+          currentIndex = 0;
+          saveAll();
+          renderCategoryFilters();
+          applyFilters(false);
+          showToast('기본 1~20번 원소로 초기화했습니다.', 'info');
+        }
+      );
+    });
+
+    // 이벤트 연결
+    document.getElementById('tabStudyBtn').addEventListener('click', () => switchView('study'));
+    document.getElementById('tabListBtn').addEventListener('click', () => switchView('list'));
+    document.getElementById('startStudyBtn').addEventListener('click', () => {
+      if (studyDeck.length === 0) return;
+      isStudyStarted = true;
+      isFlipped = false;
+      renderStudyCard();
+    });
+    document.getElementById('backToStartBtn').addEventListener('click', () => {
+      isStudyStarted = false;
+      isFlipped = false;
+      renderStudyCard();
+    });
+    document.getElementById('openAddModalBtn').addEventListener('click', () => openCardModal(null));
+    document.getElementById('closeModalBtn').addEventListener('click', closeCardModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeCardModal);
+    document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirm();
+    });
+
+    document.getElementById('favFilterBtn').addEventListener('click', () => {
+      onlyFavorites = !onlyFavorites;
+      currentIndex = 0;
+      isStudyStarted = false;
+      updateGlobalStats();
+      applyFilters(false);
+    });
+
+    document.getElementById('onlyUnknownToggle').addEventListener('change', (e) => {
+      onlyUnknown = e.target.checked;
+      currentIndex = 0;
+      isStudyStarted = false;
+      applyFilters(false);
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      if (studyDeck.length <= 1) return;
+      for (let i = studyDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [studyDeck[i], studyDeck[j]] = [studyDeck[j], studyDeck[i]];
+      }
+      currentIndex = 0;
+      isFlipped = false;
+      renderStudyCard();
+      showToast('카드를 무작위로 섞었습니다.', 'info');
+    });
+
+    document.getElementById('flashcardScene').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      isFlipped = !isFlipped;
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', isFlipped);
+    });
+
+    document.getElementById('frontFavBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (studyDeck[currentIndex]) toggleFavorite(studyDeck[currentIndex].id);
+    });
+    document.getElementById('backFavBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (studyDeck[currentIndex]) toggleFavorite(studyDeck[currentIndex].id);
+    });
+
+    document.getElementById('editCurrentBtn').addEventListener('click', () => {
+      if (studyDeck[currentIndex]) openCardModal(studyDeck[currentIndex]);
+    });
+    document.getElementById('deleteCurrentBtn').addEventListener('click', () => {
+      if (studyDeck[currentIndex]) requestDeleteCard(studyDeck[currentIndex]);
+    });
+
+    document.getElementById('flipBtn').addEventListener('click', () => {
+      if (studyDeck.length === 0) return;
+      isFlipped = !isFlipped;
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', isFlipped);
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        isFlipped = false;
+        renderStudyCard();
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (currentIndex < studyDeck.length - 1) {
+        currentIndex++;
+        isFlipped = false;
+        renderStudyCard();
+      }
+    });
+
+    function markCurrentStatus(status) {
+      if (studyDeck.length === 0) return;
+      const c = studyDeck[currentIndex];
+      cardStatus[c.id] = status;
+      saveAll();
+      if (onlyUnknown && status === 'known') {
+        applyFilters(true);
+        return;
+      }
+      if (currentIndex < studyDeck.length - 1) {
+        currentIndex++;
+        isFlipped = false;
+      }
+      renderStudyCard();
+      renderListView();
+    }
+
+    document.getElementById('markReviewBtn').addEventListener('click', () => markCurrentStatus('review'));
+    document.getElementById('markKnownBtn').addEventListener('click', () => markCurrentStatus('known'));
+
+    document.getElementById('showAllFromStudyBtn').addEventListener('click', () => {
+      selectedCategory = '전체';
+      onlyFavorites = false;
+      onlyUnknown = false;
+      document.getElementById('onlyUnknownToggle').checked = false;
+      currentIndex = 0;
+      updateGlobalStats();
+      renderCategoryFilters();
+      applyFilters(false);
+    });
+
+    // 실시간 검색
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !searchQuery);
+      renderListView();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderListView();
+      searchInput.focus();
+    });
+
+    // 키보드 단축키 (학습 모드)
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (!cardModal.classList.contains('hidden') || !document.getElementById('confirmModal').classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          closeCardModal();
+          closeConfirm();
+        }
+        return;
+      }
+      if (currentView !== 'study' || !isStudyStarted) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (studyDeck.length === 0) return;
+        isFlipped = !isFlipped;
+        document.getElementById('flashcardInner').classList.toggle('is-flipped', isFlipped);
+      } else if (e.code === 'ArrowLeft') {
+        if (currentIndex > 0) {
+          currentIndex--;
+          isFlipped = false;
+          renderStudyCard();
+        }
+      } else if (e.code === 'ArrowRight') {
+        if (currentIndex < studyDeck.length - 1) {
+          currentIndex++;
+          isFlipped = false;
+          renderStudyCard();
+        }
+      } else if (e.key === 's' || e.key === 'S') {
+        if (studyDeck[currentIndex]) toggleFavorite(studyDeck[currentIndex].id);
+      }
+    });
+
+    // 초기 실행
+    initTheme();
+    updateGlobalStats();
+    renderCategoryFilters();
+    applyFilters(false);
+  </script>
 </body>
 </html>
